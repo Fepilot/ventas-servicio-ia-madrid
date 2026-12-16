@@ -665,6 +665,12 @@ footer .r{margin-inline-start:auto}
 .modal.open{display:flex}
 .mbox{position:relative;background:#fff;color:var(--text);border-radius:var(--r-l);max-inline-size:760px;inline-size:100%;padding:28px;box-shadow:0 25px 60px rgba(0,0,0,.35)}
 .mbox.wide{max-inline-size:1000px}
+.mbox.vid{padding:0;overflow:hidden;align-self:center}
+.vpop video{display:block;inline-size:100%;aspect-ratio:16/9;background:#000;max-block-size:72vh}
+.vpd{padding:16px 24px 22px}
+.vpd small{font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--blue)}
+.vpd h3{font-family:var(--font-d);font-size:20px;margin-block:2px 6px}
+.vpd p{color:var(--text-2);font-size:15px}
 .mx{position:absolute;inset-inline-end:12px;inset-block-start:12px;inline-size:36px;block-size:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.85);z-index:2}
 .mx:hover{background:var(--bg-2)}
 .mbox input[type=url]{inline-size:100%;border:1px solid #8a8886;border-radius:4px;padding:8px 10px;margin-block-start:6px}
@@ -993,9 +999,12 @@ footer .r{margin-inline-start:auto}
   function playVideo(btn) {
     var k = btn.getAttribute('data-video'), s = vsrc(k);
     if (!s) { toast(U.noVideo); return; }
-    var box = document.createElement('div'); box.className = 'vbox';
-    var v = document.createElement('video'); v.controls = true; v.playsInline = true; v.preload = 'auto'; v.src = s; v.setAttribute('aria-label', btn.getAttribute('aria-label') || U.video);
-    box.appendChild(v); btn.parentNode.replaceChild(box, btn); v.focus(); var p = v.play(); if (p && p.catch) p.catch(function () { });
+    var card = btn.closest('.vcard'), fig = btn.closest('figure'), q = function (r, sel) { var e = r && r.querySelector(sel); return e ? e.textContent : ''; };
+    var lab = q(card, 'small'), tit = q(card, 'b') || q(btn, '.vt') || (btn.getAttribute('aria-label') || '').replace(/^[^:]*:\s*/, ''), txt = q(card, 'p') || q(fig, 'figcaption');
+    openModal('<div class="vpop"><video controls playsinline preload="auto"></video><div class="vpd">' + (lab ? '<small>' + esc(lab) + '</small>' : '') + (tit ? '<h3 id="mtitle">' + esc(tit) + '</h3>' : '') + (txt ? '<p>' + esc(txt) + '</p>' : '') + '</div></div>', true);
+    $('#mbox').classList.add('vid');
+    var v = $('#mbody video'); v.src = s; v.setAttribute('aria-label', btn.getAttribute('aria-label') || U.video);
+    var p = v.play(); if (p && p.catch) p.catch(function () { });
   }
   function fileDownload(key) {
     var k = String(key).replace(/^file:/, ''), el = document.getElementById('fl-' + k), f = FILES[k] || {};
